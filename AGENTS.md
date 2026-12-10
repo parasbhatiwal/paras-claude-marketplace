@@ -1,7 +1,7 @@
 # paras-claude-marketplace — context for agents
 
 <!-- claude-context:begin -->
-<!-- claude-context: sha=07eee697c54e7209d762e1379e27834282967ef1 generated=2026-11-22 -->
+<!-- claude-context: sha=c1a91f64e3fe8d2c681fa4e347ae4aae217fca1a generated=2026-12-11 -->
 
 ## What this is
 A Claude Code plugin marketplace (`parasbhatiwal`) shipping one plugin,
