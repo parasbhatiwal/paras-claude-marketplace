@@ -26,7 +26,7 @@ import { fileURLToPath } from "node:url";
 import { assessContextFreshness, renderNotice } from "./context-freshness.mjs";
 import { repositoryFacts } from "./repo-facts.mjs";
 import { FETCH_TIMEOUT_MS, LATEST_URL, checkForUpdate } from "./update-check.mjs";
-import { withWorkflowNudge } from "./workflow-nudge.mjs";
+import { withBackgroundRule, withWorkflowNudge } from "./workflow-nudge.mjs";
 
 const emit = (context, userMessage) => {
   if (context || userMessage) {
@@ -94,6 +94,6 @@ const context = facts
   : null;
 
 emit(
-  [context, notice?.modelContext].filter(Boolean).join("\n\n") || null,
+  withBackgroundRule([context, notice?.modelContext].filter(Boolean).join("\n\n") || null),
   notice?.userMessage
 );

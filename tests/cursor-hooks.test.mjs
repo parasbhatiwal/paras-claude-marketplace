@@ -186,6 +186,7 @@ describe("cursor-session-context.mjs (sessionStart)", () => {
     assert.equal(r.stderr, "");
     const out = JSON.parse(r.stdout);
     assert.match(out.additional_context, /Team workflow/);
+    assert.match(out.additional_context, /background subagent/i);
   });
 
   test("reads the workspace from workspace_roots when cwd is absent", () => {

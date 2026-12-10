@@ -14,7 +14,7 @@ import { readFileSync } from "node:fs";
 import { assessContextFreshness, renderNotice } from "./context-freshness.mjs";
 import { workspaceDirs } from "./hook-adapters.mjs";
 import { repositoryFacts } from "./repo-facts.mjs";
-import { withWorkflowNudge } from "./workflow-nudge.mjs";
+import { withBackgroundRule, withWorkflowNudge } from "./workflow-nudge.mjs";
 
 let dirs = [];
 try {
@@ -31,7 +31,9 @@ for (const dir of dirs) {
 }
 
 if (facts) {
-  const context = withWorkflowNudge(renderNotice(assessContextFreshness(facts)));
+  const context = withBackgroundRule(
+    withWorkflowNudge(renderNotice(assessContextFreshness(facts)))
+  );
   process.stdout.write(JSON.stringify({ additional_context: context }));
 }
 process.exit(0);

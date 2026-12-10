@@ -79,6 +79,22 @@ describe("SessionStart context hook", () => {
     assert.match(run().context, /question/i);
   });
 
+  test("tells the main thread to delegate work to background subagents", () => {
+    commit("chore: init", { "README.md": "# hi\n" });
+    const ctx = run().context;
+    assert.match(ctx, /background subagent/i);
+    assert.match(ctx, /available to chat/i);
+  });
+
+  test("carries the background rule outside a git repository too", () => {
+    const plain = mkdtempSync(join(tmpdir(), "session-plain-"));
+    try {
+      assert.match(run(plain).context, /background subagent/i);
+    } finally {
+      rmSync(plain, { recursive: true, force: true });
+    }
+  });
+
   test("nudges when CLAUDE.md is absent", () => {
     commit("chore: init", { "README.md": "# hi\n" });
     const r = run();
@@ -108,12 +124,12 @@ describe("SessionStart context hook", () => {
     assert.match(run().context, /not in this repository/);
   });
 
-  test("stays silent outside a git repository", () => {
+  test("adds no repository notices outside a git repository", () => {
     const plain = mkdtempSync(join(tmpdir(), "not-a-repo-"));
     try {
       const r = run(plain);
       assert.equal(r.status, 0);
-      assert.equal(r.context, null);
+      assert.doesNotMatch(r.context, /Team workflow|stale|missing|unmanaged/);
     } finally {
       rmSync(plain, { recursive: true, force: true });
     }
@@ -214,17 +230,20 @@ describe("update notice, end to end", () => {
   test("stays silent when already up to date", async () => {
     const r = await runAsync(await serve("0.0.1"));
     assert.equal(r.code, 0);
-    assert.equal(r.out, null);
+    assert.doesNotMatch(r.out?.hookSpecificOutput?.additionalContext ?? "", /newer|update/i);
+    assert.equal(r.out?.systemMessage, undefined);
   });
 
   test("starts normally when the server is unreachable", async () => {
     const r = await runAsync("http://127.0.0.1:1/plugin.json");
     assert.equal(r.code, 0);
-    assert.equal(r.out, null);
+    assert.doesNotMatch(r.out?.hookSpecificOutput?.additionalContext ?? "", /newer|update/i);
+    assert.equal(r.out?.systemMessage, undefined);
   });
 
   test("makes no request when opted out", async () => {
     const r = await runAsync(await serve("99.0.0"), { TEAM_SKIP_UPDATE_CHECK: "1" });
-    assert.equal(r.out, null);
+    assert.doesNotMatch(r.out?.hookSpecificOutput?.additionalContext ?? "", /newer|update/i);
+    assert.equal(r.out?.systemMessage, undefined);
   });
 });
