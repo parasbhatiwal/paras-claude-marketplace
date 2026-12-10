@@ -521,6 +521,8 @@ plugins/team-skills/
   .claude-plugin/plugin.json         plugin manifest and version
   skills/                            the 42 skills (one SKILL.md each)
   commands/                          slash commands, thin entry points to skills
+  agents/                            subagents: code-reviewer, researcher, test-runner
+  evals/                             trigger evals for `claude plugin eval`
   hooks/                             git guard, quality guard, session context
   references/                        shared docs that skills point at
   THIRD_PARTY_NOTICES.md             credit for adapted AI Hero skills
@@ -528,6 +530,8 @@ scripts/                             validator, version-bump check, upstream syn
 tests/                               node --test suite over hooks and scripts
 examples/                            templates to copy into your own projects
 docs/skills-guide.md                 deep dive on the skills and workflows
+docs/org-deployment.md               managed-settings rollout for an organisation
+SECURITY.md                          what the plugin runs, and how to report a problem
 upstream.json                        pinned AI Hero version and file hashes
 ```
 

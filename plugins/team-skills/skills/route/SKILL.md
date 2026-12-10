@@ -1,6 +1,7 @@
 ---
 name: route
 description: Use this skill as the front door when the request is open-ended or it is unclear which workflow applies - "what should I do", "where are we", "help me with this", "I have an idea", a bare issue number, a vague bug, a pile of issues, a stuck branch. Inspects the repo and the request, picks the right skill or flow, says why in one line, and runs it.
+argument-hint: [issue number, idea, bug or question - optional]
 ---
 
 # Route

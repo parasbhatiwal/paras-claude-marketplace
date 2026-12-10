@@ -1,6 +1,7 @@
 ---
 name: release
 description: Use this skill when cutting a release ("release this", "bump the version", "publish", "tag a version", "update the changelog"). Derives the semantic version from the conventional commits since the last tag, writes the changelog, tags, and hands off to the project's publish pipeline - asking for approval before any tag or publish.
+argument-hint: [version or bump type - optional]
 ---
 
 # Release

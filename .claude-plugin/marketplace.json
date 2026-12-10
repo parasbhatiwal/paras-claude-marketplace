@@ -1,5 +1,6 @@
 {
   "name": "parasbhatiwal",
+  "description": "Team engineering workflow for Claude Code, Codex and Cursor: skills, subagents, evals and git guardrails.",
   "owner": {
     "name": "parasbhatiwal"
   },

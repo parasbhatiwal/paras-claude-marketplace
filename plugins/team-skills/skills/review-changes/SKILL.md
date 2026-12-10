@@ -1,6 +1,6 @@
 ---
 name: review-changes
-description: Use this skill to run one round of code review on the current working diff before committing — after implementation is complete and tests are green. Runs the tool's built-in code review and routes risky diffs through its security review (Claude Code: `/code-review` and `/security-review`).
+description: "Use this skill to run one round of code review on the current working diff before committing — after implementation is complete and tests are green. Runs the tool's built-in code review and routes risky diffs through its security review (Claude Code: `/code-review` and `/security-review`)."
 ---
 
 # Review Changes
@@ -113,3 +113,5 @@ why), and final suite verdict. Only then hand off to `commit-changes`.
 
 This is ONE round by design — endless review loops stall delivery. A second
 round happens in the PR, by a human.
+
+(Claude Code: for a read-only second opinion that keeps the main thread free, delegate to the `team-skills:code-reviewer` agent.)

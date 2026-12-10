@@ -40,6 +40,13 @@ jobs:
           done
       - name: Validate marketplace, plugins, skills, hooks
         run: npm run validate
+      # Claude Code's own validator (unknown manifest fields, bad agents). Advisory:
+      # it needs the CLI, and a CLI release can add checks we have not seen.
+      - name: Claude Code plugin validate (advisory)
+        continue-on-error: true
+        run: |
+          npx --yes @anthropic-ai/claude-code plugin validate . --strict
+          npx --yes @anthropic-ai/claude-code plugin validate plugins/team-skills --strict
       # The shipped gitleaks config is a security control with its own tests;
       # without the binary they skip silently, which is precisely where a
       # regression would slip through unnoticed.

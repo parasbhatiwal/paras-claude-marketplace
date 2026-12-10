@@ -1,6 +1,7 @@
 ---
 name: ux-audit
 description: Use this skill to assess an existing product's UI/UX against modern product-design principles and produce a phased implementation plan ("redesign this", "audit the UI", "improve the UX", "modernize this dashboard/app", "this feels dated", "make this feel like a real product"). Read-only for code — it inspects the actual UI surface, audits it with cited evidence, and writes docs/ui-ux-implementation-plan.md; it never touches source files itself.
+argument-hint: [page, flow or URL to focus on - optional]
 ---
 
 # UX audit (existing product)

@@ -10,7 +10,9 @@
  *    Claude Code provides itself counts only inside a `(Claude Code: ...)` note)
  *  - skills, commands and references stay tool-neutral (see neutral-wording.mjs)
  *  - skills that reference a bundled file (`./x` or `../x`) reference one that EXISTS
- *  - hooks.json (if present) parses and referenced hook scripts exist
+ *  - hooks.json (if present) parses, names real events, and referenced scripts exist
+ *  - optional skill frontmatter, shipped agents and eval suites are well formed
+ *    (see plugin-components.mjs)
  *  - repo-level skills are linked into .agents/skills for Codex, and relative
  *    links in README, CONTRIBUTING and docs/ resolve (see repo-docs.mjs)
  *  - the copy-in Codex hook template (examples/codex) references existing files
@@ -28,6 +30,14 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { validatePluginManifests, validateMarketplaces } from "./tool-manifests.mjs";
 import { validateAgentSkillLinks, validateDocContextWording, validateDocLinks } from "./repo-docs.mjs";
 import { validateCodexTemplate } from "./codex-template.mjs";
+import {
+  parseFlatFrontmatter,
+  validateAgents,
+  validateEvals,
+  validateHookEvents,
+  validateFrontmatterYaml,
+  validateSkillFrontmatter,
+} from "./plugin-components.mjs";
 import {
   CLAUDE_PROVIDED_COMMANDS,
   inNote,
@@ -77,6 +87,9 @@ function validateSkills(skills, known, err, parseFrontmatter, realNames) {
     } else if (fm.description.length > MAX_DESCRIPTION) {
       err(`${sLabel}: description too long (>${MAX_DESCRIPTION} chars) — it is loaded eagerly`);
     }
+
+    validateSkillFrontmatter(sLabel, parseFlatFrontmatter(raw) ?? {}, err);
+    validateFrontmatterYaml(sLabel, raw, err);
 
     const body = raw.replace(/^---\r?\n[\s\S]*?\r?\n---/, "");
 
@@ -211,6 +224,7 @@ export function validate(root) {
         const raw = readFileSync(join(commandsDir, file), "utf8");
         const fm = parseFrontmatter(raw, cLabel);
         if (!fm.description) err(`${cLabel}: frontmatter missing \`description\``);
+        validateFrontmatterYaml(cLabel, raw, err);
         const body = raw.replace(/^---\r?\n[\s\S]*?\r?\n---/, "");
         for (const m of body.matchAll(/`\/?([a-z][a-z0-9-]{2,})`\s+skill\b/g)) {
           if (!known.has(m[1])) {
@@ -220,10 +234,14 @@ export function validate(root) {
       }
     }
 
+    validateAgents(pluginDir, label, err);
+    validateEvals(pluginDir, label, new Set(skills.map((x) => x.entry)), err);
+
     // hooks
     const hooksPath = join(pluginDir, "hooks", "hooks.json");
     if (existsSync(hooksPath)) {
       const hooks = readJson(hooksPath, `${label}/hooks`);
+      validateHookEvents(hooks, `${label}/hooks`, err);
       const commands = JSON.stringify(hooks ?? {}).match(/\$\{CLAUDE_PLUGIN_ROOT\}[^"\\]*/g) ?? [];
       for (const c of commands) {
         const rel = c.replace("${CLAUDE_PLUGIN_ROOT}", "");

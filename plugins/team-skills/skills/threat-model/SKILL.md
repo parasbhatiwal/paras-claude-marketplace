@@ -1,6 +1,7 @@
 ---
 name: threat-model
 description: Use this skill before building anything security-sensitive - auth, payments, file handling, multi-tenancy, PII, admin surfaces, public APIs, integrations ("threat model this", "is this design safe", "what could go wrong here"). Runs a STRIDE pass over the design, produces ranked threats with concrete mitigations, and turns each mitigation into a testable requirement.
+argument-hint: [feature or design to threat-model]
 ---
 
 # Threat Model

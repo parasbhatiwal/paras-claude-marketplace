@@ -58,3 +58,5 @@ Coverage: <total %, and diff coverage if computed>
   other than GREEN as a block.
 - Report flakes as failures, and say which test flaked; a flaky suite is a
   defect, not a nuisance.
+
+(Claude Code: the `team-skills:test-runner` agent runs the whole gate in the background and returns a one-line-per-command summary.)

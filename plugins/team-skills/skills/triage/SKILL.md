@@ -1,6 +1,7 @@
 ---
 name: triage
 description: Use this skill for issues and external PRs that arrive raw - bug reports, feature requests, anything you did not write ("triage these", "what needs my attention", "look at #42", "move #42 to ready-for-agent"). Moves them through the label state machine, verifies the claim first, grills if needed, and writes an agent brief. Not for tickets that spec-and-tickets produced.
+argument-hint: [issue or PR number - optional]
 ---
 
 # Triage

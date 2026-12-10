@@ -1,6 +1,7 @@
 ---
 name: research
 description: Use this skill when a decision waits on a fact outside the repo - how an API behaves, what a library supports, what a spec says. Delegates the reading to a background agent that investigates against primary sources and leaves a cited Markdown file in the repo, while you keep working.
+argument-hint: [question that needs an external fact]
 ---
 
 # Research
@@ -24,3 +25,5 @@ replace the decision.
 
 In a `wayfinder` map, a research ticket is resolved this way, and its findings
 land on a throwaway `research/<name>` branch with a pointer from the ticket.
+
+(Claude Code: the plugin ships a `researcher` agent - delegate with `team-skills:researcher` for a scoped, read-and-write-notes-only run.)

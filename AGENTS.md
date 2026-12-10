@@ -1,7 +1,7 @@
 # paras-claude-marketplace — context for agents
 
 <!-- claude-context:begin -->
-<!-- claude-context: sha=07eee697c54e7209d762e1379e27834282967ef1 generated=2026-11-22 -->
+<!-- claude-context: sha=c1a91f64e3fe8d2c681fa4e347ae4aae217fca1a generated=2026-12-11 -->
 
 ## What this is
 A Claude Code plugin marketplace (`parasbhatiwal`) shipping one plugin,
@@ -38,6 +38,11 @@ copy-in template in `examples/codex`); none of that is verified in the real tool
   (`applyLadder({tool, findings, sessionId, cwd})`) shared by `guard-quality.mjs` (Claude) and the
   Cursor and Codex quality wrappers; state files and the override ledger folder are per tool.
   See `references/agent-tool-contracts.md`.
+- `plugins/team-skills/agents/` — shipped subagents (`code-reviewer`, `researcher`,
+  `test-runner`); Claude Code ignores `hooks`, `mcpServers` and `permissionMode` in plugin
+  agents. `plugins/team-skills/evals/` — trigger evals for `claude plugin eval` (costs usage;
+  advisory `plugin-eval.yml`). `scripts/plugin-components.mjs` validates skill frontmatter keys,
+  agents, evals and hook event names, so a typo fails CI instead of being ignored silently.
 - `examples/` — language-agnostic templates teams copy into their projects.
 - `scripts/` — the validator and version-bump check used by CI; `tool-manifests.mjs`
   and `repo-docs.mjs` hold the Codex/Cursor manifest and doc-link rules;
@@ -55,6 +60,9 @@ copy-in template in `examples/codex`); none of that is verified in the real tool
   `deliver`; autonomous behavior documented in `references/autonomous-mode.md`.
 
 ## Conventions
+- Optional skill frontmatter (`context: fork`, `argument-hint`, ...) is Claude Code only; other
+  tools ignore it. Never add `disable-model-invocation` to a skill another skill invokes: the
+  orchestrators call `commit-changes`, `push-branch` and `open-pr` through the Skill tool.
 - Skill `name` equals its directory; `description` is trigger-shaped, 40–1024 chars.
 - Cross-reference skills as "`x` skill"; the validator fails if `x` doesn't exist
   (even inside an attribution sentence). Reference files via explicit `../../references/...`.
