@@ -29,6 +29,13 @@ only Claude Code reads. Nothing was removed or renamed; existing workflows keep 
   problem, and a managed-settings recipe (force-install, `strictKnownMarketplaces`).
 - Manifest metadata: `displayName`, `homepage`, `repository`, `keywords`; marketplace `description`.
 
+### Fixed
+
+- **`review-changes` and `/verify` loaded with empty metadata.** Their frontmatter was invalid
+  YAML (an unquoted `: ` in the skill description; a `#` inside an unquoted `[...]` in the
+  command's `argument-hint`), so Claude Code dropped all of it silently. Both are quoted, and
+  the validator now flags both shapes.
+
 ### Changed
 
 - **SessionStart now also fires on `clear` and `compact`** (was `startup` and `resume`), so

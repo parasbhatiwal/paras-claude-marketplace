@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import {
   parseFlatFrontmatter,
   validateAgents,
+  validateFrontmatterYaml,
   validateEvals,
   validateHookEvents,
   validateSkillFrontmatter,
@@ -35,6 +36,24 @@ describe("parseFlatFrontmatter", () => {
   test("reads keys, strips quotes, returns null without a block", () => {
     assert.deepEqual(parseFlatFrontmatter('---\nname: a\ninput_match: "x|y"\n---\nbody'), { name: "a", input_match: "x|y" });
     assert.equal(parseFlatFrontmatter("no frontmatter"), null);
+  });
+});
+
+describe("validateFrontmatterYaml", () => {
+  const check = (fm) => {
+    const { errors, err } = collect();
+    validateFrontmatterYaml("f", `---\n${fm}\n---\nbody`, err);
+    return errors;
+  };
+  test("flags an unquoted value with a colon-space (the review-changes bug)", () => {
+    assert.match(check("description: Runs review (Claude Code: `/code-review`).")[0], /contains ": "/);
+  });
+  test("flags # inside an unquoted flow list (the verify command bug)", () => {
+    assert.match(check("argument-hint: [issue #, PR #]")[0], /starts a YAML comment/);
+  });
+  test("accepts quoted values and plain values", () => {
+    assert.deepEqual(check('description: "Runs review (Claude Code: x)."\nargument-hint: "[issue #]"\nname: a'), []);
+    assert.deepEqual(check("description: plain text with a - dash\nargument-hint: [issue number]"), []);
   });
 });
 

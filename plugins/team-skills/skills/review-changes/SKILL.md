@@ -1,6 +1,6 @@
 ---
 name: review-changes
-description: Use this skill to run one round of code review on the current working diff before committing — after implementation is complete and tests are green. Runs the tool's built-in code review and routes risky diffs through its security review (Claude Code: `/code-review` and `/security-review`).
+description: "Use this skill to run one round of code review on the current working diff before committing — after implementation is complete and tests are green. Runs the tool's built-in code review and routes risky diffs through its security review (Claude Code: `/code-review` and `/security-review`)."
 ---
 
 # Review Changes

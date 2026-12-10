@@ -35,6 +35,7 @@ import {
   validateAgents,
   validateEvals,
   validateHookEvents,
+  validateFrontmatterYaml,
   validateSkillFrontmatter,
 } from "./plugin-components.mjs";
 import {
@@ -88,6 +89,7 @@ function validateSkills(skills, known, err, parseFrontmatter, realNames) {
     }
 
     validateSkillFrontmatter(sLabel, parseFlatFrontmatter(raw) ?? {}, err);
+    validateFrontmatterYaml(sLabel, raw, err);
 
     const body = raw.replace(/^---\r?\n[\s\S]*?\r?\n---/, "");
 
@@ -222,6 +224,7 @@ export function validate(root) {
         const raw = readFileSync(join(commandsDir, file), "utf8");
         const fm = parseFrontmatter(raw, cLabel);
         if (!fm.description) err(`${cLabel}: frontmatter missing \`description\``);
+        validateFrontmatterYaml(cLabel, raw, err);
         const body = raw.replace(/^---\r?\n[\s\S]*?\r?\n---/, "");
         for (const m of body.matchAll(/`\/?([a-z][a-z0-9-]{2,})`\s+skill\b/g)) {
           if (!known.has(m[1])) {

@@ -23,6 +23,25 @@ export function parseFlatFrontmatter(raw) {
   return fields;
 }
 
+/**
+ * The mistakes that make Claude Code drop ALL of a file's frontmatter without an
+ * error: an unquoted value containing `: ` (a second mapping) or a `#` inside an
+ * unquoted `[...]` (a comment that cuts the list short). This repo has no YAML
+ * parser, so it flags those two shapes; `claude plugin validate` is the full check.
+ */
+export function validateFrontmatterYaml(label, raw, err) {
+  const m = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  if (!m) return;
+  for (const line of m[1].split(/\r?\n/)) {
+    const kv = line.match(/^[A-Za-z_][\w-]*:\s+(.*)$/);
+    if (!kv) continue;
+    const value = kv[1].trim();
+    if (!value || /^["'|>]/.test(value)) continue;
+    if (value.includes(": ")) err(`${label}: frontmatter value contains ": " unquoted - wrap it in double quotes or the whole frontmatter is dropped`);
+    else if (/^[[{]/.test(value) && value.includes("#")) err(`${label}: "#" inside an unquoted [...] value starts a YAML comment - wrap the value in double quotes`);
+  }
+}
+
 // --- skills ------------------------------------------------------------------
 
 /** Every frontmatter key Claude Code (and the open Agent Skills spec) reads. */
@@ -64,7 +83,9 @@ export function validateAgents(pluginDir, label, err) {
   for (const file of readdirSync(dir)) {
     if (!file.endsWith(".md")) continue;
     const aLabel = `${label}/agents/${file}`;
-    const fm = parseFlatFrontmatter(readFileSync(join(dir, file), "utf8"));
+    const rawAgent = readFileSync(join(dir, file), "utf8");
+    validateFrontmatterYaml(aLabel, rawAgent, err);
+    const fm = parseFlatFrontmatter(rawAgent);
     if (!fm) {
       err(`${aLabel}: missing YAML frontmatter block`);
       continue;
