@@ -71,6 +71,14 @@ node scripts/codex-smoke.mjs --codex /tmp/codex/node_modules/.bin/codex
 It does not run skills inside a Codex session; it catches manifest and install
 breakage only.
 
+`validate.yml` also runs Claude Code's own `plugin validate --strict` as an advisory step
+(unknown manifest fields, bad agents). `plugin-eval.yml` is **advisory and costs usage**: on
+demand and weekly it runs the trigger evals in `plugins/team-skills/evals/` with
+`claude plugin eval`, needs the `CLAUDE_CODE_OAUTH_TOKEN` secret and skips itself without it.
+When a skill fails to fire (or fires when it should not), add a realistic case there first, then
+fix the description until it passes. The validator rejects an eval whose skill match no longer
+resolves, so renaming a skill cannot leave a dead eval behind.
+
 CI is the **only** place Node 20 is exercised — local Node is newer, so
 version-specific breakage surfaces there and nowhere else.
 

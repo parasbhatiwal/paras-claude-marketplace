@@ -7,6 +7,46 @@ Notable changes to the `team-skills` plugin. Format follows
 **A version only reaches teammates once `stable` is fast-forwarded** — see
 [How updates reach you](README.md#how-updates-reach-you).
 
+## [3.0.0] — 2026-12-11
+
+Major because the session hook now fires on more events and skills gain frontmatter that
+only Claude Code reads. Nothing was removed or renamed; existing workflows keep working.
+
+### Added
+
+- **Subagents** (`agents/`): `code-reviewer` (read-only diff review), `researcher` (primary
+  sources to a cited note) and `test-runner` (lint, typecheck and tests, one line each). The
+  `review-changes`, `research` and `run-tests` skills point at them in a `(Claude Code: ...)` note.
+- **Trigger evals** (`evals/`, run with `claude plugin eval`): six cases, including a
+  negative one proving a plain question does not start the workflow. The first run found
+  that `diagnose` did not fire on "returns 500 sometimes, find out why" (0 of 3); after the
+  description change it fires 3 of 3. A weekly advisory workflow (`plugin-eval.yml`) runs them.
+- **Validator checks** (`scripts/plugin-components.mjs`): unknown skill frontmatter keys,
+  malformed agents (including fields Claude Code ignores for plugin agents), eval cases whose
+  skill match no longer resolves, and unknown hook event names - each was previously a
+  silent no-op. CI also runs `claude plugin validate --strict` (advisory).
+- **`SECURITY.md`** and **`docs/org-deployment.md`**: what the hooks run, how to report a
+  problem, and a managed-settings recipe (force-install, `strictKnownMarketplaces`).
+- Manifest metadata: `displayName`, `homepage`, `repository`, `keywords`; marketplace `description`.
+
+### Changed
+
+- **SessionStart now also fires on `clear` and `compact`** (was `startup` and `resume`), so
+  the workflow nudge, background-first rule and freshness notice survive `/clear` and
+  context compaction instead of being lost mid-session.
+- `principles-audit` runs in a forked context (`context: fork`) so a long read-only audit
+  stays out of the main conversation. `argument-hint` added to `route`, `work`, `diagnose`,
+  `research`, `release`, `triage`, `threat-model`, `ux-audit` and `principles-audit`.
+- `diagnose` description now names symptom phrases ("find out why", "flaky", "got slower").
+
+### Not done, on purpose
+
+- `disable-model-invocation` on `push-branch`, `open-pr` and `release`: orchestrators invoke
+  them through the Skill tool, so it would break the delivery chain.
+- `engines`, `network.hosts`, `userConfig` and extra hook events (`Stop`, `PostToolUse`,
+  `PreCompact`): their runtime behaviour could not be verified here, and a wrong guess
+  blocks users. Tracked for a later release.
+
 ## [2.12.0] — 2026-12-10
 
 ### Added
