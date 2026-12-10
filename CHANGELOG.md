@@ -7,6 +7,19 @@ Notable changes to the `team-skills` plugin. Format follows
 **A version only reaches teammates once `stable` is fast-forwarded** — see
 [How updates reach you](README.md#how-updates-reach-you).
 
+## [2.12.0] — 2026-12-10
+
+### Added
+
+- **Update notice at session start (Claude Code).** When `stable` carries a newer
+  `team-skills` than the one installed, the session opens with a one-line message
+  naming both versions and the three update commands, and the assistant mentions it
+  once. It checks `stable`'s plugin manifest over HTTPS (anonymous, 2 second timeout,
+  cached 6 hours) and stays silent when offline, equal or ahead. Opt out with
+  `TEAM_SKIP_UPDATE_CHECK=1`; it is also off when `TEAM_AUTONOMOUS=1`. You only see
+  it once you are on a version that includes it, so update to 2.12.0 manually once.
+  Codex and Cursor are not covered yet (#58).
+
 ## [2.11.0] — 2026-11-22
 
 ### Added

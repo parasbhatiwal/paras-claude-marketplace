@@ -5,6 +5,8 @@
 import { test, describe, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync, execFileSync } from "node:child_process";
+import { createServer } from "node:http";
+import { spawn } from "node:child_process";
 import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve, dirname } from "node:path";
@@ -31,6 +33,8 @@ const run = (cwd = repo) => {
   const r = spawnSync(process.execPath, [HOOK], {
     input: JSON.stringify({ hook_event_name: "SessionStart", source: "startup", cwd }),
     encoding: "utf8",
+    // These tests are about context, never the network.
+    env: { ...process.env, TEAM_SKIP_UPDATE_CHECK: "1" },
   });
   return {
     status: r.status,
@@ -168,5 +172,59 @@ describe("SessionStart context hook: AGENTS.md is canonical", () => {
     const r = run();
     assert.match(r.context, /AGENTS\.md is missing/);
     assert.match(r.context, /generate AGENTS\.md/);
+  });
+});
+
+describe("update notice, end to end", () => {
+  let server;
+  let tmp;
+  const serve = (version) =>
+    new Promise((ok) => {
+      server = createServer((req, res) => {
+        res.setHeader("content-type", "application/json");
+        res.end(JSON.stringify({ version }));
+      }).listen(0, "127.0.0.1", () => ok(`http://127.0.0.1:${server.address().port}/plugin.json`));
+    });
+  const runAsync = (url, env = {}) =>
+    new Promise((ok) => {
+      const child = spawn(process.execPath, [HOOK], {
+        env: { ...process.env, TEAM_UPDATE_CHECK_URL: url, TMPDIR: tmp, TEAM_SKIP_UPDATE_CHECK: "", ...env },
+      });
+      let out = "";
+      child.stdout.on("data", (d) => (out += d));
+      child.stdin.end(JSON.stringify({ hook_event_name: "SessionStart", source: "startup", cwd: tmp }));
+      child.on("close", (code) => ok({ code, out: out.trim() ? JSON.parse(out) : null }));
+    });
+
+  beforeEach(() => {
+    tmp = mkdtempSync(join(tmpdir(), "update-notice-"));
+  });
+  afterEach(() => {
+    server?.close();
+    rmSync(tmp, { recursive: true, force: true });
+  });
+
+  test("shows the user a message and tells the model, even outside a git repository", async () => {
+    const r = await runAsync(await serve("99.0.0"));
+    assert.equal(r.code, 0);
+    assert.match(r.out.systemMessage, /99\.0\.0 is available/);
+    assert.match(r.out.hookSpecificOutput.additionalContext, /99\.0\.0/);
+  });
+
+  test("stays silent when already up to date", async () => {
+    const r = await runAsync(await serve("0.0.1"));
+    assert.equal(r.code, 0);
+    assert.equal(r.out, null);
+  });
+
+  test("starts normally when the server is unreachable", async () => {
+    const r = await runAsync("http://127.0.0.1:1/plugin.json");
+    assert.equal(r.code, 0);
+    assert.equal(r.out, null);
+  });
+
+  test("makes no request when opted out", async () => {
+    const r = await runAsync(await serve("99.0.0"), { TEAM_SKIP_UPDATE_CHECK: "1" });
+    assert.equal(r.out, null);
   });
 });
