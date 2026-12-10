@@ -113,3 +113,5 @@ why), and final suite verdict. Only then hand off to `commit-changes`.
 
 This is ONE round by design — endless review loops stall delivery. A second
 round happens in the PR, by a human.
+
+(Claude Code: for a read-only second opinion that keeps the main thread free, delegate to the `team-skills:code-reviewer` agent.)

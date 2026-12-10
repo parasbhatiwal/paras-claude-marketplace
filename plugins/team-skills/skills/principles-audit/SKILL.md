@@ -1,6 +1,8 @@
 ---
 name: principles-audit
 description: Use this skill to assess an EXISTING codebase against the team's engineering standards and produce a prioritized, phased remediation plan ("audit this project", "how good is this code", "bring this repo up to standard", "tech debt plan"). Read-only - it gathers evidence, scores each area, and writes a sequenced plan of tickets; it never changes code.
+context: fork
+argument-hint: [area or path to focus on - optional]
 ---
 
 # Principles Audit (existing project)

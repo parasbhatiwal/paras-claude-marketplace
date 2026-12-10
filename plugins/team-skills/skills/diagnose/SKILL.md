@@ -1,6 +1,7 @@
 ---
 name: diagnose
-description: Use this skill when investigating any bug, flake or performance regression - before attempting a fix. Builds a tight red-capable feedback loop first, reproduces and minimizes, tests ranked falsifiable hypotheses, root-causes with siblings and blast radius, and leaves a failing regression test. The red drives the fix via the implement skill.
+description: Use this skill when something is broken, intermittent or slow and the cause is unknown ("find out why", "returns 500 sometimes", "flaky test", "it got slower") - investigate any bug, flake or performance regression before attempting a fix. Builds a tight red-capable feedback loop first, reproduces and minimizes, tests ranked falsifiable hypotheses, root-causes with siblings and blast radius, and leaves a failing regression test. The red drives the fix via the implement skill.
+argument-hint: [bug, flake or slowdown to investigate]
 ---
 
 # Diagnose

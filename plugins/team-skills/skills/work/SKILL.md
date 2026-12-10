@@ -1,6 +1,7 @@
 ---
 name: work
 description: Use this skill when the user hands over ANY piece of work - a GitHub issue number or URL, a feature request, a bug report, or a plain requirement ("build X", "fix Y", "implement #42", "here is a ticket"). The v2 entry point - intake, then exhaustive grilling, then a readiness gate, after which an agent can deliver with no human involved.
+argument-hint: [issue number, URL, or plain requirement]
 ---
 
 # Work (v2 orchestrator)
