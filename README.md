@@ -450,6 +450,13 @@ the version matches what you already have, so a change published under an
 unchanged version reaches nobody and raises no error. CI enforces the bump for
 exactly this reason.
 
+**You are told when you are behind.** From 2.12.0 on, Claude Code sessions open
+with a one-line notice when `stable` has a newer `team-skills` than yours, with the
+update commands below. It is an anonymous check of `stable`'s plugin manifest
+(2 second timeout, cached 6 hours) and is silent when offline or up to date. Set
+`TEAM_SKIP_UPDATE_CHECK=1` to turn it off. If you are on an older version it cannot
+tell you, so run the update commands once by hand.
+
 Force an update at any time:
 
 ```
